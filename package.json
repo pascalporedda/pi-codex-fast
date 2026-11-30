@@ -1,0 +1,51 @@
+{
+	"name": "pi-codex-fast",
+	"version": "0.1.0",
+	"description": "Pi extension for toggling OpenAI priority processing with requested and observed service tier status",
+	"type": "module",
+	"license": "MIT",
+	"author": "Pascal Poredda",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/pascalporedda/pi-codex-fast.git"
+	},
+	"homepage": "https://github.com/pascalporedda/pi-codex-fast#readme",
+	"bugs": {
+		"url": "https://github.com/pascalporedda/pi-codex-fast/issues"
+	},
+	"keywords": [
+		"pi-package",
+		"pi",
+		"pi-extension",
+		"codex",
+		"openai",
+		"fast"
+	],
+	"pi": {
+		"extensions": [
+			"./index.ts"
+		]
+	},
+	"files": [
+		"index.ts",
+		"README.md",
+		"LICENSE"
+	],
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"check": "npm run typecheck"
+	},
+	"engines": {
+		"node": ">=22.19"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-ai": "*",
+		"@earendil-works/pi-coding-agent": "*"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-ai": "1.5.1",
+		"@earendil-works/pi-coding-agent": "1.5.1",
+		"@types/node": "24.19.0",
+		"typescript": "7.0.2"
+	}
+}
