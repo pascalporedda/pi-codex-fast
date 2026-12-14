@@ -1,8 +1,7 @@
 # Codex Fast
 
-A [Pi](https://pi.dev) extension for toggling OpenAI priority processing.
-It requests a service tier and shows what the server actually reported, so a
-request for fast processing is not confused with confirmation that it was used.
+A [Pi](https://pi.dev) extension for OpenAI Fast and Ultrafast modes.
+It shows the requested tier and the tier the server reports separately.
 
 ## Install
 
@@ -31,20 +30,18 @@ loading this package. Otherwise `/fast`, its flag, and hooks register twice.
 
 ## Usage
 
-- **/fast on** requests priority processing and saves the setting.
-- **/fast off** explicitly requests the default tier and saves the setting.
-- **/fast status** reports the requested and observed tiers without changing them.
-- **/fast** toggles the setting and saves it.
+- **`/fast`** selects Fast. **`/ultrafast`** selects Ultrafast. Repeat the active command to return to Standard.
+- Add **`on`** to select a mode without toggling it off. Add **`off`** to return to Standard if that mode is selected.
+- **`/fast status`** and **`/ultrafast status`** show the requested and observed tiers without changing the setting.
 
-The status line shows whether fast is on and, while enabled, the last observed
-server tier or request state. `/fast status` shows both requested and observed
-values. Before a response arrives, the observation can be `not yet requested`
-or `pending`; responses without a tier show `not reported`. Errors and aborts
-are reported separately.
+Fast and Ultrafast cannot be active at the same time. Pi saves the selected
+mode. The footer shows the mode and, while Fast or Ultrafast is active, the
+last reported tier or request state. Responses without a tier show `not reported`.
 
-You can also start Pi with `--fast` to enable it for that process at startup
-without saving. This overrides a valid saved off setting, but not a broken
-configuration file. New or resumed sessions reload the saved setting.
+Start Pi with `--fast` or `--ultrafast` to override the saved setting at startup
+without saving. If you use both flags, Pi uses Standard and reports an error.
+Neither flag overrides an invalid configuration file. New or resumed sessions
+read the saved setting.
 
 ## Supported routes
 
@@ -58,44 +55,47 @@ The extension only changes requests using these official OpenAI routes:
 This covers Pi's native OpenAI Responses route and its legacy Codex Responses
 route. Custom providers, proxies, other APIs, and other base URLs are left
 untouched. Model IDs must contain only letters, numbers, dots, underscores,
-or hyphens. Availability of priority processing still depends on the model
-and account; matching a route does not guarantee eligibility.
+or hyphens. Fast availability depends on the model and account.
 
-On matching requests, the extension sets `service_tier` to `priority` when on
-and `default` when off. On the Codex route it also clears cached session
-resources at startup, model changes, and toggles so old routing state is not
-reused. It replaces existing `x-codex-routing-hint` headers with the current
-model and, when enabled, `tier=priority`. If resource cleanup fails during
-session startup, a model change, or the routing hook, it reports an error and
-disables fast mode for safety. If cleanup or saving fails during a `/fast`
-toggle, it reports an error and leaves the running setting unchanged.
+[OpenAI lists four Ultrafast models](https://developers.openai.com/api/docs/guides/ultrafast-mode):
+`gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6-astra`, and `gpt-6.1-sol`.
+[Codex plan and workspace restrictions](https://developers.openai.com/codex/speed)
+also apply. If you switch to an unsupported model, the footer shows
+`ultrafast unavailable`. Pi uses Standard on official OpenAI routes and leaves
+other routes unchanged. Ultrafast resumes when you switch back to a supported model.
+
+On matching requests, the extension sets `service_tier` to `default`,
+`priority`, or `ultrafast`. On the Codex route it also sends the selected
+non-default tier in `x-codex-routing-hint` and clears cached session resources
+at startup, on model changes, and when you change speed. If resource cleanup
+fails outside a speed command, the extension reports an error and selects
+Standard. If cleanup or saving fails during a command, the running setting
+stays unchanged.
 
 **Requested is not observed.** The observed value comes from `service_tier` in
-the server's completed response event. A server can report `default` even when
-priority was requested. Missing observations are not proof of either tier, and
-this extension does not guarantee a speedup.
+the server's completed response event. Codex can report `default` even when
+Fast or Ultrafast was requested. The report does not guarantee a speedup or
+confirm billing.
 
-Priority processing can cost more than standard processing. Check OpenAI's
+Fast and Ultrafast can cost more than Standard. Check OpenAI's
 [current documentation](https://developers.openai.com/api/docs/guides/priority-processing)
 and [pricing](https://developers.openai.com/api/docs/pricing) for model support,
 account eligibility, and billing rather than assuming a fixed multiplier.
 
 ## Configuration
 
-Fast starts **off** when there is no saved configuration. `/fast on`,
-`/fast off`, and the bare toggle persist the setting in
-`~/.pi/agent/personal-codex-fast.json`, or
-`$PI_CODING_AGENT_DIR/personal-codex-fast.json` if `PI_CODING_AGENT_DIR` is set:
+Pi starts in **Standard** when there is no saved configuration. The extension
+saves the setting to `~/.pi/agent/personal-codex-fast.json`, or to the same
+filename in your configured Pi agent directory:
 
 ```json
-{"enabled": true}
+{"speed": "ultrafast"}
 ```
 
-The original filename is retained so existing standalone-extension settings
-continue to work. The file is read when a session starts, including new and
-resumed sessions. Changes are saved atomically outside the package directory.
-If the file cannot be read or does not contain a boolean `enabled`, fast stays
-off and an error is reported. Use `/fast on` or `/fast off` to replace it.
+Valid values are `standard`, `fast`, and `ultrafast`. Existing `enabled`
+settings still work and update the next time you save. If the file cannot be
+read or is invalid, Pi uses Standard and reports an error. Use `/fast on` or
+`/fast off` to replace the file.
 
 ## Verification
 
