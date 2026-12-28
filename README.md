@@ -109,20 +109,20 @@ These are limited observations, not a latency or speedup guarantee.
 
 ## Development
 
-Requires Node.js 22.19 or newer; type checking was verified with Node.js
-24.22.1 and Pi 1.5.1.
+Use Vite+ and Node.js 26.15.1, pinned in `.node-version`.
 
 ```bash
-pnpm install
-pnpm run check   # tsc --noEmit
-pi -e .         # load this checkout for one session
+vp install
+vp check         # format, lint, and type checks
+vp test run      # no tests yet
+pi -e .          # load this checkout for one session
 ```
 
 There is no build step or unit test suite. Pi loads `index.ts` directly.
 `@earendil-works/pi-ai` and `@earendil-works/pi-coding-agent` come from Pi at
 runtime. They are declared as `peerDependencies` with a `*` range and pinned
-in `devDependencies` only for type checking, alongside TypeScript and Node.js
-types. There are no runtime dependencies bundled with this package.
+in `devDependencies` for local checks. There are no runtime dependencies
+bundled with this package.
 
 ## License
 
