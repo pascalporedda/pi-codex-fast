@@ -33,8 +33,9 @@
 	],
 	"scripts": {
 		"typecheck": "tsc --noEmit",
-		"check": "npm run typecheck"
+		"check": "pnpm run typecheck"
 	},
+	"packageManager": "pnpm@12.31.0",
 	"engines": {
 		"node": ">=22.19"
 	},

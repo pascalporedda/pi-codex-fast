@@ -113,8 +113,8 @@ Requires Node.js 22.19 or newer; type checking was verified with Node.js
 24.22.1 and Pi 1.5.1.
 
 ```bash
-npm ci
-npm run check   # tsc --noEmit
+pnpm install
+pnpm run check   # tsc --noEmit
 pi -e .         # load this checkout for one session
 ```
 
