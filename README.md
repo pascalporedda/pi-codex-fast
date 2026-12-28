@@ -47,9 +47,9 @@ read the saved setting.
 
 The extension only changes requests using these official OpenAI routes:
 
-| Provider | API | Base URL |
-|---|---|---|
-| `openai` | `openai-responses` | `https://api.openai.com/v1` |
+| Provider       | API                      | Base URL                          |
+| -------------- | ------------------------ | --------------------------------- |
+| `openai`       | `openai-responses`       | `https://api.openai.com/v1`       |
 | `openai-codex` | `openai-codex-responses` | `https://chatgpt.com/backend-api` |
 
 This covers Pi's native OpenAI Responses route and its legacy Codex Responses
@@ -89,7 +89,7 @@ saves the setting to `~/.pi/agent/personal-codex-fast.json`, or to the same
 filename in your configured Pi agent directory:
 
 ```json
-{"speed": "ultrafast"}
+{ "speed": "ultrafast" }
 ```
 
 Valid values are `standard`, `fast`, and `ultrafast`. Existing `enabled`
